@@ -1,90 +1,131 @@
-# Tech Stack Document
+# Tech Stack Document for Legiaio Marketplace Platform
 
-This document explains the key technologies chosen for the **codeguide-starter** project. It’s written in everyday language so anyone—technical or not—can understand why each tool was picked and how it supports the application.
+This document explains the technology choices behind the Legiaio Marketplace Platform in everyday language. It clarifies why each tool was chosen and how they work together to build a high-end, reliable, and scalable marketplace.
 
 ## 1. Frontend Technologies
-The frontend is everything the user sees and interacts with. For this project, we’ve used:
+
+We chose these tools to create a smooth, polished user interface that professional architects, contractors, designers, and clients will enjoy using:
 
 - **Next.js (App Router)**
-  - A React framework that makes page routing, server-side rendering, and API routes very simple.
-  - Enhances user experience by pre-rendering pages on the server or at build time, leading to faster initial load.
-- **React 18**
-  - The underlying library for building user interfaces with reusable components.
-  - Provides a smooth, interactive experience thanks to its virtual DOM and modern hooks.
-- **TypeScript**
-  - A superset of JavaScript that adds types (labels for data).
-  - Helps catch errors early during development and makes the code easier to maintain.
-- **CSS (globals.css & theme.css)**
-  - **globals.css** applies base styles (fonts, colors, resets) across the entire app.
-  - **dashboard/theme.css** defines the look and feel specific to the dashboard area.
-  - This separation keeps styles organized and avoids accidental style conflicts.
+  - A modern framework for building React apps with both server-rendered and client-rendered pages.
+  - Helps deliver fast page loads (good for SEO and user experience).
+  - Organizes code in a clear folder structure, making it easy to build separate areas for clients, professionals, and an admin panel.
 
-By combining these tools, we have a clear structure (Next.js folders for pages and layouts), safer code (TypeScript), and flexible styling with vanilla CSS.
+- **React & TypeScript**
+  - React lets us build reusable pieces of UI (components), speeding up development and ensuring consistency.
+  - TypeScript adds type checking, catching mistakes early and making the code easier to maintain, especially important when handling money and user data.
+
+- **Tailwind CSS & shadcn/ui**
+  - Tailwind CSS is a utility-first styling tool that lets us style UI elements quickly and consistently.
+  - shadcn/ui provides pre-built, accessible components (buttons, forms, cards) with a premium look—perfect for a luxury marketplace.
+
+- **next-themes**
+  - Enables easy light/dark mode switching, giving users control over their viewing experience.
+
+- **react-hook-form**
+  - Simplifies form handling and validation (e.g., project submissions, profile updates), making forms fast and reliable.
 
 ## 2. Backend Technologies
-The backend handles data, user accounts, and the logic behind the scenes. Our choices here are:
+
+The backend powers the data storage, business logic, and communication features of the marketplace:
 
 - **Next.js API Routes**
-  - Allows us to write server-side code (`route.ts` files) alongside our frontend in the same project.
-  - Runs on Node.js, so we can handle requests like sign-up, sign-in, and data fetching in one place.
-- **Node.js Runtime**
-  - The JavaScript environment on the server that executes our API routes.
-- **bcrypt** (npm package)
-  - A library for hashing passwords securely before storing them.
-  - Ensures that even if someone got access to our data, raw passwords aren’t visible.
-- **(Optional) NextAuth.js or JWT**
-  - While this starter kit shows a custom authentication flow, it can easily integrate services like NextAuth.js for email-based login or JWT (JSON Web Tokens) for stateless sessions.
+  - Built-in way to create server endpoints alongside the frontend code.
+  - Supports building features like bidding, chat messaging, AI interactions, and payment processing.
 
-These components work together to receive user credentials, verify or store them securely, manage sessions or tokens, and deliver protected data back to the frontend.
+- **Authentication System**
+  - **Better Auth** starter included; we plan to upgrade to **NextAuth.js** or **Clerk**.
+  - Supports multiple login methods (Google, Apple, email/password) and can be extended with KYC (Know Your Customer) verification for professionals.
+
+- **Drizzle ORM**
+  - A lightweight, type-safe tool for defining and querying the PostgreSQL database.
+  - Ensures consistency between the database schema and the application code.
+
+- **PostgreSQL**
+  - A reliable, open-source relational database that handles complex data relationships and transactions (projects, bids, payments, reviews).
 
 ## 3. Infrastructure and Deployment
-Infrastructure covers where and how we host the app, as well as how changes get delivered:
 
-- **Git & GitHub**
-  - Version control system (Git) and remote hosting (GitHub) keep track of all code changes and allow team collaboration.
-- **Vercel (or Netlify)**
-  - A popular hosting service optimized for Next.js, with one-click deployments and global content delivery.
-  - Automatically rebuilds and deploys the site whenever code is pushed to the main branch.
-- **GitHub Actions (CI/CD)**
-  - Automates tasks like linting (ESLint), formatting (Prettier), and running any tests you add.
-  - Ensures that only clean, tested code goes live.
+To ensure the platform runs smoothly, scales well, and is easy to update, we’ve chosen:
 
-Together, these tools provide a reliable, scalable setup where every code change is tested and deployed quickly, with minimal manual work.
+- **Docker**
+  - Containerizes the application and database, ensuring that everyone on the team runs the same environment locally and in production.
+
+- **Version Control (Git & GitHub)**
+  - Tracks all code changes, enables code reviews, and keeps a history of the project.
+
+- **CI/CD Pipeline (GitHub Actions)**
+  - Automatically runs tests and deploys the app when code is merged, reducing manual work and deployment errors.
+
+- **Hosting Platform (Vercel)**
+  - Optimized for Next.js applications.
+  - Provides instant global deployments, preview URLs for pull requests, and built-in CDN for fast content delivery.
+
+- **Managed Database Service (e.g., AWS RDS or Railway)**
+  - Hosts PostgreSQL in a scalable, secure environment without manual server management.
 
 ## 4. Third-Party Integrations
-While this starter kit is minimal by design, it already includes or can easily add:
 
-- **bcrypt**
-  - For secure password hashing (included as an npm dependency).
-- **NextAuth.js** (optional)
-  - A full-featured authentication library supporting email/password, OAuth, and more.
-- **Sentry or LogRocket** (optional)
-  - For real-time error tracking and performance monitoring in production.
+These services extend the platform’s functionality without reinventing the wheel:
 
-These integrations help extend the app’s capabilities without building every feature from scratch.
+- **Stripe Connect**
+  - Handles secure, escrow-style payments and payouts to professionals.
+  - Ensures PCI compliance and reliable transaction tracking.
+
+- **OpenAI & Midjourney (or Stable Diffusion)**
+  - Powers the AI chat generator and image creation tools to help clients define project ideas.
+
+- **WebSockets (Pusher, Ably, or Socket.IO)**
+  - Powers real-time chat between clients and professionals for fast negotiation and collaboration.
+
+- **KYC Provider (e.g., Onfido or Jumio)**
+  - Verifies professional identities and credentials to maintain trust on the platform.
+
+- **Analytics (Google Analytics or Segment)**
+  - Tracks user behavior and platform performance, guiding future improvements.
 
 ## 5. Security and Performance Considerations
-We’ve baked in several measures to keep users safe and the app running smoothly:
 
-Security:
-- Passwords are never stored in plain text—bcrypt hashes them with a random salt.
-- API routes can implement CSRF protection and input validation to block malicious requests.
-- Session tokens or cookies are marked secure and HttpOnly to prevent theft via JavaScript.
+We’ve built in several layers of security and performance tuning:
 
-Performance:
-- Server-side rendering (SSR) and static site generation (SSG) in Next.js deliver pages faster.
-- Code splitting and lazy-loaded components ensure users only download what they need.
-- Global CSS and theme files are small and cached by the browser for quick repeat visits.
+Security Measures:
+- **Authentication & Role-Based Access Control**
+  - Ensures only authorized users can access sensitive routes (client dashboard, professional dashboard, admin panel).
 
-These strategies work together to give users a fast, secure experience every time.
+- **Server-Side Validation (Zod)**
+  - Validates all incoming data on the server to prevent invalid or malicious input.
+
+- **HTTPS & Environment Variables**
+  - Uses SSL for secure data transfer and stores secrets (API keys, database passwords) safely.
+
+- **Structured Logging & Monitoring**
+  - Captures errors and critical events for auditing and debugging in production.
+
+Performance Optimizations:
+- **Server Components & ISR/SSR**
+  - Next.js renders data-heavy pages on the server for faster first loads.
+
+- **Code-Splitting & Lazy Loading**
+  - Loads only the code needed for each page, reducing initial bundle size.
+
+- **CDN for Assets**
+  - Delivers static assets (images, styles) quickly to users worldwide.
+
+- **Database Indexing & Query Optimization**
+  - Speeds up searches and data retrieval for project listings and user profiles.
 
 ## 6. Conclusion and Overall Tech Stack Summary
-In building **codeguide-starter**, we chose technologies that:
 
-- Align with modern web standards (Next.js, React, TypeScript).
-- Provide a clear, file-based project structure for rapid onboarding.
-- Offer built-in support for server-side rendering, API routes, and static assets.
-- Emphasize security through password hashing, session management, and safe defaults.
-- Enable easy scaling and future enhancements via modular code and optional integrations.
+Our technology choices aim to meet the goals of Legiaio: a polished, secure, and scalable marketplace connecting professionals with high-end clients. By leveraging modern frameworks (Next.js, React, TypeScript), styling tools (Tailwind CSS, shadcn/ui), and robust backend services (PostgreSQL, Drizzle ORM), we ensure:
 
-This stack strikes a balance between simplicity for newcomers and flexibility for experienced teams. It accelerates development of a secure authentication flow and a polished dashboard, while leaving room to plug in databases, test suites, and advanced features as the project grows.
+- Rapid development of sophisticated features
+- Reliable user authentication and data integrity
+- Smooth, responsive user experiences
+- A clear path for scaling and extending functionality (AI tools, real-time chat, advanced admin panel)
+
+Unique Aspects:
+- Monorepo-style code organization keeps frontend, backend, and admin all in one place.
+- End-to-end type safety with TypeScript and Drizzle.
+- A developer-friendly environment with Docker and CI/CD for consistent and efficient delivery.
+
+With these technologies in place, the Legiaio team can confidently build and grow a world-class, high-end marketplace platform.

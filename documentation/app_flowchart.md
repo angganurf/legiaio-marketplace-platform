@@ -1,14 +1,10 @@
 flowchart TD
-  Start[Landing Page]
-  SignUpPage[Sign Up Page]
-  SignInPage[Sign In Page]
-  AuthAPI[Authentication API Endpoint]
-  DashboardPage[Dashboard Page]
-  Start -->|Select Sign Up| SignUpPage
-  Start -->|Select Sign In| SignInPage
-  SignUpPage -->|Submit Credentials| AuthAPI
-  SignInPage -->|Submit Credentials| AuthAPI
-  AuthAPI -->|Success| DashboardPage
-  AuthAPI -->|Error| SignUpPage
-  AuthAPI -->|Error| SignInPage
-  DashboardPage -->|Click Logout| Start
+    A[New user sign up as Client via Google] --> B[AI Chat Generator]
+    B --> C[Client posts project]
+    C --> D[Project record created in Database]
+    D --> E[Professional browses project list]
+    E --> F[Professional places bid]
+    F --> G[Send real time notification to Client]
+    G --> H[Client and Professional negotiate in Chat Room]
+    H --> I[Client initiates Escrow Payment System]
+    I --> J[Project status updated]

@@ -1,117 +1,109 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Project Requirements Document (PRD)
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+Legia.io is a high-end, full-stack marketplace platform designed to connect clients with professional service providers—architects, contractors, designers, and more. The goal is to offer a polished, scalable environment where clients can post detailed project briefs and professionals can showcase portfolios, bid on projects, and manage milestones. This project will build on a robust starter template (`legiaio-marketplace-platform`) that handles common boilerplate: user authentication, protected dashboards, UI theming, database integration, and developer tooling.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+By leveraging modern technologies (Next.js, TypeScript, Tailwind CSS, Drizzle ORM, Docker), Legia.io can focus development efforts on unique, high-value features: an AI-assisted project ideation chat, secure escrow payments, real-time messaging, and a comprehensive admin panel. Success will be measured by delivering a secure, performant MVP with core marketplace flows (project posting, bidding, chat, payments) and by setting a foundation for future advanced features (KYC, AI image generation, reputation badges).
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+**In-Scope (Version 1.0)**
+- Multi-provider user authentication (Email, Google, Apple) with role assignment (Client, Professional).
+- Role-based protected dashboards: separate views and menus for Clients and Professionals.
+- Client project CRUD: post new projects with title, description, budget, category.
+- Professional bidding engine: view project list, submit bids, edit or withdraw bids.
+- Real-time chat room between the client and each bidding professional (WebSockets).
+- Escrow payment integration (Stripe Connect) to hold client funds and release on milestone completion.
+- Basic admin panel skeleton: user management, project oversight, and payment reporting.
+- Responsive, themed UI with light/dark modes using shadcn/ui and Tailwind CSS.
+- PostgreSQL database schema for users, profiles, projects, bids, chats, payments.
+- Dockerized development environment with easy setup scripts.
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
+**Out-of-Scope (Future Phases)**
+- Full KYC/AML verification flow for professionals.
+- AI-powered image generation (Midjourney, Stable Diffusion) and on-platform design tools.
+- Advanced search filters (geolocation, style preferences) beyond budget and category.
+- Reputation and badge algorithm (LegiaPro Badge) powered by ratings and completion stats.
+- Internationalization (i18n) for multiple languages.
+- Deep analytics dashboards and financial forecasting in the admin panel.
+- Mobile application (native iOS/Android) or React Native wrapper.
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+A new user lands on the public homepage, browses featured professionals and platform benefits, then clicks "Sign Up." They choose a sign-in method (Email, Google, Apple), set basic profile info, and pick a role: Client or Professional. After login, they are redirected to their respective dashboard: Clients see a "Post Project" button and a list of their active and past projects; Professionals see a portfolio setup wizard and current bid opportunities.
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+Clients click "Post Project," fill in project details with form validation, and submit. The project appears in the Professionals’ feed in real time. A Professional browses, clicks "Place Bid," enters bid amount, timeline, and message, then sends. The Client receives a notification in their dashboard and the chat interface, opens the real-time chat room to discuss details, and when both agree, the Client triggers the escrow payment. The project status updates, milestones are managed, and upon completion, funds are released to the Professional.
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **Authentication & Authorization**: Multi-provider login (Email, Google, Apple), role-based access (Client, Professional, Admin), session management.
+- **Dashboards**: Distinct UI and navigation for Clients (project management) and Professionals (portfolio, bids, earnings).
+- **Project Management**: Create, read, update, delete (CRUD) operations for project postings with validation.
+- **Bidding Engine**: Professionals can bid on projects, edit or withdraw bids, and view bid status.
+- **Real-Time Chat**: 1:1 WebSocket chat between Client and each Professional bid thread, with typing indicators and message history.
+- **Escrow Payments**: Integration with Stripe Connect for holding and releasing funds by milestones.
+- **Admin Panel**: Basic interface for viewing users, projects, bids, and payment transactions; restrict access to Admin role.
+- **UI Theming**: Light/dark mode switching, global theme provider, responsive design.
+- **Notifications**: In-app toast or banner notifications for new bids, messages, and payment events.
+- **Database Models**: Postgres schemas for users, profiles, projects, bids, messages, payments; relations enforced at the ORM level.
+- **Developer Tooling**: Docker compose setup, environment variable management, linting, Prettier formatting, and pre-commit Git hooks.
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
-
----
+- **Frontend**:
+  - Next.js (App Router) for React SSR/SSG and API routes.
+  - React + TypeScript for UI components.
+  - Tailwind CSS + shadcn/ui for styling and prebuilt components.
+  - next-themes for theme management.
+  - react-hook-form + Zod for form state and validation.
+- **Backend**:
+  - Next.js API Routes (Node.js + TypeScript).
+  - NextAuth.js (or extended Better Auth) for authentication.
+  - Drizzle ORM for type-safe database access.
+  - WebSocket library: Socket.IO or Pusher for real-time chat.
+- **Database**:
+  - PostgreSQL (hosted or Docker container).
+- **Payments & AI**:
+  - Stripe Connect for escrow payments.
+  - OpenAI API for future AI chat generator (placeholder endpoints).
+- **Deployment & DevOps**:
+  - Docker & Docker Compose for local dev and CI.
+  - Vercel or AWS for production hosting.
+- **Testing & QA**:
+  - Vitest/Jest for unit and integration tests.
+  - Playwright/Cypress for end-to-end tests.
+- **IDE/Plugins**:
+  - Visual Studio Code with ESLint, Prettier, and recommended extensions.
+  - Husky for Git hooks.
+  - Optional AI coding assistant (Cursor) for developer productivity.
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+- **Performance**: Initial page load under 2s on 3G/4G; API responses under 150ms under normal load.
+- **Scalability**: Support 10,000 concurrent users; design for horizontal scaling of WebSocket servers.
+- **Security**: HTTPS only; OWASP Top Ten protections; Role-Based Access Control (RBAC); CSRF and XSS defenses.
+- **Data Compliance**: GDPR-ready with user data deletion and consent tracking; PCI-DSS compliance via Stripe.
+- **Usability**: WCAG 2.1 AA accessibility standards; responsive on mobile, tablet, desktop.
+- **Reliability**: 99.9% uptime SLA; automatic retries for transient errors; structured logging for audit trails.
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- Third-party services (Google/Apple OAuth, Stripe Connect, OpenAI) are available and within free/tiered limits.
+- Hosting on Vercel or AWS supports Next.js SSR and WebSockets.
+- Team will use Git workflows with protected main branches and code reviews.
+- Database migrations handled via Drizzle CLI; assume no legacy data.
+- Future KYC/AML and advanced AI modules will integrate via separate microservices or serverless functions.
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
+- **API Rate Limits**: Stripe and OpenAI enforce quotas—implement exponential backoff and graceful degradation.
+- **WebSocket Scaling**: Many concurrent chat rooms may require a dedicated message broker (Redis pub/sub) or a managed service (Pusher).
+- **Database Schema Evolution**: Complex relations can lead to migration conflicts—define clear migration guidelines and versioning.
+- **Payment Disputes**: Edge cases around refunds and disputes should be accounted for in business logic and UI messaging.
+- **Form Validation**: Client/server mismatch—use shared Zod schemas to enforce identical rules.
 
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+Mitigations: cache frequently read data, centralize error handling middleware, write comprehensive tests for critical flows, and maintain clear documentation for external API integrations.
 
 ---
-
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This PRD captures the full scope and clarity needed for an AI or development team to begin building Legia.io’s MVP without ambiguity. All core flows, tech choices, and constraints are documented to serve as the single source of truth for downstream technical specifications.

@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, json, integer } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
     id: text("id").primaryKey(),
@@ -8,6 +8,15 @@ export const user = pgTable("user", {
         .$defaultFn(() => false)
         .notNull(),
     image: text("image"),
+    role: text("role", { enum: ["client", "professional", "admin"] }).default("client").notNull(),
+    status: text("status", { enum: ["active", "inactive", "suspended", "pending_verification"] }).default("active").notNull(),
+    phone: text("phone"),
+    bio: text("bio"),
+    location: text("location"),
+    kycStatus: text("kyc_status", { enum: ["not_started", "pending", "verified", "rejected"] }).default("not_started").notNull(),
+    kycData: json("kyc_data"),
+    professionalData: json("professional_data"),
+    settings: json("settings").$default(() => ({})),
     createdAt: timestamp("created_at")
         .$defaultFn(() => /* @__PURE__ */ new Date())
         .notNull(),
